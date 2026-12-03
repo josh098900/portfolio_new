@@ -35,6 +35,17 @@ export const diary = {
   ],
 };
 
+/** A small, fixed forecast so browser tests don't depend on London's live weather. */
+export const forecast = {
+  place: "London",
+  temperature: 16,
+  high: 19,
+  low: 11,
+  condition: "partly-cloudy",
+  isDay: true,
+  source: "Open-Meteo",
+};
+
 /**
  * Tests stay off the internet: the site under test answers for itself, song
  * previews are silent stand-ins, and every other outside request is blocked.
@@ -42,6 +53,7 @@ export const diary = {
 export const test = base.extend({
   page: async ({ page }, use) => {
     await page.route("**/api/letterboxd", route => route.fulfill({ json: diary }));
+    await page.route("**/api/weather", route => route.fulfill({ json: forecast }));
     await page.route(url => url.hostname !== "127.0.0.1", route => {
       if (new URL(route.request().url()).hostname === "audio-ssl.itunes.apple.com") {
         return route.fulfill({ contentType: "audio/wav", body: silence });

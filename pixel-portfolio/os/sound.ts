@@ -18,7 +18,9 @@ function getContext(): AudioContext | null {
   if (!ctx) {
     try { ctx = new AudioCtx(); } catch { return null; }
   }
-  if (ctx.state === "suspended") ctx.resume().catch(() => {});
+  if (ctx.state === "suspended") {
+    try { ctx.resume()?.catch?.(() => {}); } catch { /* Ignored when blocked. */ }
+  }
   return ctx;
 }
 
@@ -38,38 +40,40 @@ function tone(c: AudioContext, freq: number, start: number, duration: number, ga
 }
 
 export function playSound(kind: SoundKind) {
-  const c = getContext();
-  if (!c || c.state !== "running") return;
-  const now = c.currentTime;
-  switch (kind) {
-    case "click":
-      tone(c, 880, now, 0.026, 0.028, "triangle", 460);
-      break;
-    case "pop":
-      tone(c, 420, now, 0.065, 0.032, "sine", 740);
-      break;
-    case "snap":
-      tone(c, 260, now, 0.055, 0.045, "triangle", 150);
-      tone(c, 620, now + 0.006, 0.04, 0.02, "sine", 480);
-      break;
-    case "airdrop":
-      // Two-note crystalline chime inspired by AirDrop completion.
-      tone(c, 783.99, now, 0.24, 0.048, "sine");
-      tone(c, 1046.5, now + 0.11, 0.42, 0.052, "sine");
-      tone(c, 1567.98, now + 0.11, 0.36, 0.018, "triangle");
-      break;
-    case "achieve":
-      // Warm major-9th glass shimmer.
-      tone(c, 523.25, now, 0.26, 0.035, "sine");
-      tone(c, 659.25, now + 0.07, 0.28, 0.035, "sine");
-      tone(c, 783.99, now + 0.14, 0.34, 0.038, "sine");
-      tone(c, 1174.66, now + 0.21, 0.44, 0.026, "sine");
-      break;
-    case "notify":
-      tone(c, 660, now, 0.16, 0.032, "sine");
-      tone(c, 880, now + 0.08, 0.22, 0.03, "sine");
-      break;
-  }
+  try {
+    const c = getContext();
+    if (!c || c.state !== "running") return;
+    const now = c.currentTime;
+    switch (kind) {
+      case "click":
+        tone(c, 880, now, 0.026, 0.028, "triangle", 460);
+        break;
+      case "pop":
+        tone(c, 420, now, 0.065, 0.032, "sine", 740);
+        break;
+      case "snap":
+        tone(c, 260, now, 0.055, 0.045, "triangle", 150);
+        tone(c, 620, now + 0.006, 0.04, 0.02, "sine", 480);
+        break;
+      case "airdrop":
+        // Two-note crystalline chime inspired by AirDrop completion.
+        tone(c, 783.99, now, 0.24, 0.048, "sine");
+        tone(c, 1046.5, now + 0.11, 0.42, 0.052, "sine");
+        tone(c, 1567.98, now + 0.11, 0.36, 0.018, "triangle");
+        break;
+      case "achieve":
+        // Warm major-9th glass shimmer.
+        tone(c, 523.25, now, 0.26, 0.035, "sine");
+        tone(c, 659.25, now + 0.07, 0.28, 0.035, "sine");
+        tone(c, 783.99, now + 0.14, 0.34, 0.038, "sine");
+        tone(c, 1174.66, now + 0.21, 0.44, 0.026, "sine");
+        break;
+      case "notify":
+        tone(c, 660, now, 0.16, 0.032, "sine");
+        tone(c, 880, now + 0.08, 0.22, 0.03, "sine");
+        break;
+    }
+  } catch { /* Never break UI interactions if Web Audio fails. */ }
 }
 
 /** Gentle haptic tick on devices that support vibration. */

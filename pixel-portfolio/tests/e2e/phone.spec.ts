@@ -51,8 +51,10 @@ test("music carries on in the Dynamic Island, with controls", async ({ page }) =
 });
 
 test("a reply that lands while you're elsewhere shows up in the island", async ({ page }) => {
+  let release!: () => void;
+  const replied = new Promise<void>(resolve => { release = resolve; });
   await page.route("**/api/chat", async route => {
-    await new Promise(resolve => setTimeout(resolve, 1200));
+    await replied;
     await route.fulfill({ status: 200, headers: { "content-type": "text/plain", "x-reply-id": crypto.randomUUID() }, body: "Josh built Academy Fantasy." });
   });
   await page.goto("/messages");
@@ -60,6 +62,7 @@ test("a reply that lands while you're elsewhere shows up in the island", async (
   await messages.getByRole("textbox", { name: "Message Josh's assistant" }).fill("What has Josh built?");
   await messages.getByRole("button", { name: "Send" }).click();
   await page.getByRole("button", { name: "Go to Home Screen" }).click();
+  release();
 
   const alert = island(page).getByRole("button", { name: /Josh's Assistant replied/ });
   await expect(alert).toBeVisible();

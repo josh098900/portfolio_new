@@ -54,8 +54,8 @@ function run(canvas: HTMLCanvasElement, kind: Kind, still: boolean) {
   const sizing = new ResizeObserver(() => { resize(); fill(); if (still) step(performance.now()); });
   sizing.observe(canvas);
 
-  // How many beads or flakes the glass holds, from its current size.
-  const density = () => (w * h) / (kind === "drizzle" ? 9000 : 5000);
+  // How many beads or flakes the glass holds, from its current size (capped for smooth mobile compositing).
+  const density = () => Math.min(90, (w * h) / (kind === "drizzle" ? 9000 : 5000));
   const fill = () => {
     if (kind === "snow") {
       while (flakes.length < Math.min(240, (w * h) / 8000)) {
