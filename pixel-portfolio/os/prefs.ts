@@ -56,10 +56,21 @@ const systemTheme = (): Theme => matchMedia("(prefers-color-scheme: dark)").matc
 
 /** Swaps an attribute on <html>, cross-fading with a view transition where supported. */
 function transition(update: () => void) {
-  const doc = document as Document & { startViewTransition?: (update: () => void) => unknown };
+  const doc = document as Document & { startViewTransition?: (update: () => void) => { skipTransition?: () => void } };
   const still = usePrefs.getState().reduceMotion || matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (doc.startViewTransition && !still) doc.startViewTransition(update);
-  else update();
+  if (!doc.startViewTransition || still) {
+    update();
+    return;
+  }
+  let ran = false;
+  const run = () => { if (!ran) { ran = true; update(); } };
+  try {
+    const vt = doc.startViewTransition(run);
+    // Safety net: if a browser stalls capturing the snapshot, apply the change anyway.
+    setTimeout(() => { if (!ran) { vt?.skipTransition?.(); run(); } }, 250);
+  } catch {
+    run();
+  }
 }
 
 function applyTheme(theme: Theme) {
@@ -75,7 +86,7 @@ export const usePrefs = create<Prefs>()((set, get) => {
     screenSaver: true,
     hotCorners: true,
     weatherEffects: true,
-    soundEffects: true,
+    soundEffects: false,
     spatial: false,
     setSpatial: spatial => set({ spatial }),
     setBrightness: brightness => { set({ brightness: clampBrightness(brightness) }); save(); },
@@ -94,7 +105,7 @@ export const usePrefs = create<Prefs>()((set, get) => {
       set({ themeMode: theme === "light" || theme === "dark" ? theme : "auto" });
       try {
         const saved = JSON.parse(read(PREFS_KEY) ?? "null");
-        if (saved) set({ brightness: clampBrightness(saved.brightness), reduceMotion: saved.reduceMotion === true, screenSaver: saved.screenSaver !== false, hotCorners: saved.hotCorners !== false, weatherEffects: saved.weatherEffects !== false, soundEffects: saved.soundEffects !== false });
+        if (saved) set({ brightness: clampBrightness(saved.brightness), reduceMotion: saved.reduceMotion === true, screenSaver: saved.screenSaver !== false, hotCorners: saved.hotCorners !== false, weatherEffects: saved.weatherEffects !== false, soundEffects: saved.soundEffects === true });
       } catch { /* Ignore unreadable preferences. */ }
     },
   };

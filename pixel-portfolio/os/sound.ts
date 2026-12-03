@@ -12,9 +12,6 @@ let ctx: AudioContext | null = null;
 
 function getContext(): AudioContext | null {
   if (typeof window === "undefined") return null;
-  // Automated headless browsers (notably Linux WebKit) can stall for seconds
-  // initializing an audio sink when no sound device exists.
-  if (typeof navigator !== "undefined" && navigator.webdriver) return null;
   if (!usePrefs.getState().soundEffects) return null;
   const AudioCtx = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
   if (!AudioCtx) return null;

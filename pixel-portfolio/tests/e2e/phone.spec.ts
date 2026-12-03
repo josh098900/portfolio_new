@@ -66,7 +66,8 @@ test("a reply that lands while you're elsewhere shows up in the island", async (
 
   const alert = island(page).getByRole("button", { name: /Josh's Assistant replied/ });
   await expect(alert).toBeVisible();
-  await alert.click();
+  // Tap while the island's spring is still settling, before the 2.8s auto-dismiss.
+  await alert.click({ force: true });
   await expect(messages).not.toHaveAttribute("inert");
   await expect(messages.getByRole("log")).toContainText("Josh built Academy Fantasy.");
 });
