@@ -111,7 +111,7 @@ const art: Record<AppId, { background: string; glyph: (id: string) => ReactNode 
   },
   photos: {
     background: "linear-gradient(180deg, #ffffff 0%, #f1f2f6 100%)",
-    glyph: () => <g style={{ isolation: "isolate" }}>
+    glyph: () => <>
       {photoPetals.map(({ angle, fill }) => (
         <rect
           key={angle}
@@ -121,13 +121,12 @@ const art: Record<AppId, { background: string; glyph: (id: string) => ReactNode 
           height="19.5"
           rx="4.8"
           fill={fill}
-          opacity="0.88"
-          style={{ mixBlendMode: "multiply" }}
+          opacity="0.78"
           transform={`rotate(${angle} 30 30)`}
         />
       ))}
       <circle cx="30" cy="30" r="4.5" fill="#fff" opacity="0.92" />
-    </g>,
+    </>,
   },
   music: {
     background: "linear-gradient(180deg, #ff6284 0%, #fa2449 62%, #d81038 100%)",

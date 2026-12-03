@@ -245,8 +245,14 @@
 /* iPhone and iPad: a full-screen sheet over a dimmed home screen. */
 :global(html:not([data-shell="desktop"])) .backdrop {
   background: rgb(0 0 0 / 0.3);
-  -webkit-backdrop-filter: blur(28px);
-  backdrop-filter: blur(28px);
+  -webkit-backdrop-filter: blur(24px);
+  backdrop-filter: blur(24px);
+}
+
+/* The backdrop already blurs the home screen, so tiles don't need a second heavy blur pass. */
+:global(html:not([data-shell="desktop"])) .panel :global(.glass) {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
 }
 
 :global(html:not([data-shell="desktop"])) .panel {
