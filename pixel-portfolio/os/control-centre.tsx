@@ -33,9 +33,9 @@ function Panel() {
 
   function switchTheme() {
     const next = dark ? "light" : "dark";
+    setTheme(next);
     playSound("click");
     haptic();
-    setTheme(next);
     whenTheme(next).then(() => flash({ glyph: dark ? "sun" : "moon", title: dark ? "Light Mode" : "Dark Mode", detail: "On", tint: dark ? "#ffd60a" : "#5e9eff" }));
   }
 
