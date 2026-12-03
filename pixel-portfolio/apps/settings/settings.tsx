@@ -86,7 +86,13 @@ function ScreenSaverGroup() {
   const setHotCorners = usePrefs(s => s.setHotCorners);
   const weatherEffects = usePrefs(s => s.weatherEffects);
   const setWeatherEffects = usePrefs(s => s.setWeatherEffects);
+  const soundEffects = usePrefs(s => s.soundEffects);
+  const setSoundEffects = usePrefs(s => s.setSoundEffects);
   return <Group title="Desktop">
+    <div className={styles.row}>
+      <span className={styles.rowText}><strong>Sound effects</strong><small>Subtle acoustic feedback for AirDrop, achievements, and window actions.</small></span>
+      <Switch checked={soundEffects} onChange={setSoundEffects} label="Sound effects" />
+    </div>
     <div className={styles.row}>
       <span className={styles.rowText}><strong>Live weather</strong><small>Rain runs down the glass when it&apos;s raining in London, and it snows when London does.</small></span>
       <Switch checked={weatherEffects} onChange={setWeatherEffects} label="Live weather" />

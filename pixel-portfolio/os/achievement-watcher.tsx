@@ -8,6 +8,7 @@ import { useLive } from "./live";
 import { useMedia } from "./media";
 import { readyApps, type AppId } from "./routes";
 import type { Shell } from "./shell";
+import { playSound } from "./sound";
 import { useOS, useOSStore } from "./store";
 import styles from "./achievement-watcher.module.css";
 
@@ -63,6 +64,14 @@ export function Achievements({ shell }: { shell: Shell | null }) {
   // On a phone the island announces it; elsewhere, a notification slides in.
   useEffect(() => {
     if (!latest) return;
+    playSound("achieve");
+    useLive.getState().pushNotification({
+      glyph: latest.glyph,
+      title: `Achievement: ${latest.title}`,
+      body: latest.hint,
+      app: "arcade",
+      tint: "#ff9f0a",
+    });
     // Queued, so it waits for any alert already in the island (like the Dark Mode one that earned it).
     if (shell === "phone") useLive.getState().flash({ glyph: "star", title: latest.title, detail: "Unlocked", tint: "#ffd60a", app: "arcade" }, { queue: true });
     const id = setTimeout(() => useAchievements.getState().clearLatest(), 4200);

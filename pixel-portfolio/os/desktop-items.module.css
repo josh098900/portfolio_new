@@ -1,0 +1,80 @@
+.surface {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  user-select: none;
+}
+
+.items {
+  position: absolute;
+  top: 20px;
+  right: 22px;
+  display: grid;
+  gap: 18px;
+  justify-items: center;
+}
+
+.item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  width: 112px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: #fff;
+  font: inherit;
+  text-align: center;
+}
+
+.iconFrame {
+  display: grid;
+  place-items: center;
+  padding: 5px;
+  border-radius: 14px;
+  transition: background 0.12s ease, transform 0.12s ease;
+}
+
+.item:hover .iconFrame {
+  background: rgb(255 255 255 / 0.12);
+}
+
+.item[data-selected] .iconFrame {
+  background: rgb(255 255 255 / 0.24);
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.42);
+}
+
+.label {
+  max-width: 110px;
+  padding: 2px 7px;
+  border-radius: 5px;
+  background: rgb(0 0 0 / 0.64);
+  color: #fff;
+  font-size: 11.5px;
+  font-weight: 500;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.item[data-selected] .label {
+  background: var(--accent-fill);
+  text-shadow: none;
+}
+
+.marquee {
+  position: absolute;
+  border: 1px solid rgb(10 132 255 / 0.8);
+  border-radius: 3px;
+  background: rgb(10 132 255 / 0.16);
+  pointer-events: none;
+}
+
+@media (max-width: 1120px) {
+  .items {
+    display: none;
+  }
+}

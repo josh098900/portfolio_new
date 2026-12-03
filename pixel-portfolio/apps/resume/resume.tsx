@@ -29,7 +29,9 @@ export function Resume() {
     const after = () => document.getElementById("print-root")?.remove();
     window.addEventListener("beforeprint", before);
     window.addEventListener("afterprint", after);
-    return () => { window.removeEventListener("beforeprint", before); window.removeEventListener("afterprint", after); after(); };
+    const openAirDrop = () => setAirdrop(true);
+    window.addEventListener("josh:airdrop", openAirDrop);
+    return () => { window.removeEventListener("beforeprint", before); window.removeEventListener("afterprint", after); window.removeEventListener("josh:airdrop", openAirDrop); after(); };
   }, []);
 
   return <div className={styles.resume}>

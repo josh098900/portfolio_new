@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Glyph } from "./icons";
+import { useLive } from "./live";
 import { appIds, apps, homeRoute, readyApps } from "./routes";
 import { showDesktop } from "./mission-control";
 import { selectFocused, useOS, useOSStore } from "./store";
@@ -76,6 +77,8 @@ function useMenus(): Menu[] {
     ] },
     { id: "help", title: "Help", label: "Help", items: [
       { label: "Search", shortcut: "⌘K", action: () => setOverlay("spotlight") },
+      { label: "Notification Center", action: () => setOverlay("notification-center") },
+      { label: "Keyboard Shortcuts", shortcut: "⌘/", action: () => setOverlay("shortcuts") },
       { label: "Ask Josh's Assistant", action: () => launch("messages") },
       { label: "Glass Magnifier (hold ⌥)", action: () => window.dispatchEvent(new CustomEvent("josh:magnifier")) },
       "separator",
@@ -88,6 +91,7 @@ export function MenuBar() {
   const menus = useMenus();
   const overlay = useOS(s => s.overlay);
   const toggleOverlay = useOS(s => s.toggleOverlay);
+  const unread = useLive(s => s.unread);
   const clock = useClock();
   const [openId, setOpenId] = useState<string | null>(null);
   const bar = useRef<HTMLElement>(null);
@@ -187,7 +191,16 @@ export function MenuBar() {
       <button type="button" className={styles.title} aria-label="Control Centre" aria-expanded={overlay === "control-centre"} onClick={() => toggleOverlay("control-centre")}>
         <Glyph name="controls" size={15} />
       </button>
-      <time suppressHydrationWarning>{clock}</time>
+      <button
+        type="button"
+        className={`${styles.title} ${styles.clockBtn}`}
+        aria-label="Notification Center"
+        aria-expanded={overlay === "notification-center"}
+        onClick={() => toggleOverlay("notification-center")}
+      >
+        <time suppressHydrationWarning>{clock}</time>
+        {unread > 0 && <span className={styles.unread} aria-hidden="true" />}
+      </button>
     </div>
   </header>;
 }

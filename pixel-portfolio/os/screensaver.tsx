@@ -69,7 +69,9 @@ export function ScreenSaver({ shell }: { shell: Shell | null }) {
   const overlay = useOS(s => s.overlay);
   const setOverlay = useOS(s => s.setOverlay);
   const enabled = usePrefs(s => s.screenSaver);
-  const still = usePrefs(s => s.reduceMotion) || Boolean(useReducedMotion());
+  const reduceMotion = usePrefs(s => s.reduceMotion);
+  const deviceStill = useReducedMotion();
+  const still = reduceMotion || Boolean(deviceStill);
 
   // Start after a while without activity, unless another overlay is open or the tab is hidden.
   useEffect(() => {

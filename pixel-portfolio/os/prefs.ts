@@ -24,6 +24,8 @@ type Prefs = {
   hotCorners: boolean;
   /** Rain and snow on the desktop when it's raining or snowing in London. */
   weatherEffects: boolean;
+  /** Subtle synthesized UI sound effects. */
+  soundEffects: boolean;
   /** visionOS mode on the Mac: windows float as glass panes in 3D. Not saved. */
   spatial: boolean;
   setSpatial: (value: boolean) => void;
@@ -33,6 +35,7 @@ type Prefs = {
   setScreenSaver: (value: boolean) => void;
   setHotCorners: (value: boolean) => void;
   setWeatherEffects: (value: boolean) => void;
+  setSoundEffects: (value: boolean) => void;
   load: () => void;
 };
 
@@ -64,7 +67,7 @@ function applyTheme(theme: Theme) {
 }
 
 export const usePrefs = create<Prefs>()((set, get) => {
-  const save = () => store(PREFS_KEY, JSON.stringify({ brightness: get().brightness, reduceMotion: get().reduceMotion, screenSaver: get().screenSaver, hotCorners: get().hotCorners, weatherEffects: get().weatherEffects }));
+  const save = () => store(PREFS_KEY, JSON.stringify({ brightness: get().brightness, reduceMotion: get().reduceMotion, screenSaver: get().screenSaver, hotCorners: get().hotCorners, weatherEffects: get().weatherEffects, soundEffects: get().soundEffects }));
   return {
     brightness: 1,
     reduceMotion: false,
@@ -72,6 +75,7 @@ export const usePrefs = create<Prefs>()((set, get) => {
     screenSaver: true,
     hotCorners: true,
     weatherEffects: true,
+    soundEffects: true,
     spatial: false,
     setSpatial: spatial => set({ spatial }),
     setBrightness: brightness => { set({ brightness: clampBrightness(brightness) }); save(); },
@@ -79,6 +83,7 @@ export const usePrefs = create<Prefs>()((set, get) => {
     setScreenSaver: screenSaver => { set({ screenSaver }); save(); },
     setHotCorners: hotCorners => { set({ hotCorners }); save(); },
     setWeatherEffects: weatherEffects => { set({ weatherEffects }); save(); },
+    setSoundEffects: soundEffects => { set({ soundEffects }); save(); },
     setThemeMode: themeMode => {
       set({ themeMode });
       store(THEME_KEY, themeMode === "auto" ? null : themeMode);
@@ -89,7 +94,7 @@ export const usePrefs = create<Prefs>()((set, get) => {
       set({ themeMode: theme === "light" || theme === "dark" ? theme : "auto" });
       try {
         const saved = JSON.parse(read(PREFS_KEY) ?? "null");
-        if (saved) set({ brightness: clampBrightness(saved.brightness), reduceMotion: saved.reduceMotion === true, screenSaver: saved.screenSaver !== false, hotCorners: saved.hotCorners !== false, weatherEffects: saved.weatherEffects !== false });
+        if (saved) set({ brightness: clampBrightness(saved.brightness), reduceMotion: saved.reduceMotion === true, screenSaver: saved.screenSaver !== false, hotCorners: saved.hotCorners !== false, weatherEffects: saved.weatherEffects !== false, soundEffects: saved.soundEffects !== false });
       } catch { /* Ignore unreadable preferences. */ }
     },
   };

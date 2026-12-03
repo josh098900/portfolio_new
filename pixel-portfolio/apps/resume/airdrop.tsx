@@ -3,7 +3,9 @@
 import { useMemo, useState, type DragEvent } from "react";
 import { resumePdf } from "@/lib/resume-pdf";
 import { Glyph } from "@/os/icons";
+import { useLive } from "@/os/live";
 import { useShell } from "@/os/shell";
+import { haptic, playSound } from "@/os/sound";
 import styles from "./airdrop.module.css";
 
 // "AirDrop" the CV: drag the file onto your own device on the radar (or tap
@@ -28,7 +30,13 @@ export function AirDrop({ onClose }: { onClose: () => void }) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 10_000);
     setState("sending");
-    setTimeout(() => setState("sent"), 1400);
+    playSound("pop");
+    haptic();
+    setTimeout(() => {
+      setState("sent");
+      playSound("airdrop");
+      useLive.getState().pushNotification({ glyph: "share", title: "AirDrop Complete", body: `Joshua-Mathers-CV.pdf delivered to your ${device}.`, app: "resume", tint: "#0a84ff" });
+    }, 1400);
     window.dispatchEvent(new CustomEvent("josh:achieve", { detail: "airdrop" }));
   }
 

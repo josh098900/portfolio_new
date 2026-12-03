@@ -13,14 +13,14 @@ type MarkerType = import("maplibre-gl").Marker;
 const styleUrl = (dark: boolean, muted: boolean) => `https://tiles.openfreemap.org/styles/${dark ? "dark" : muted ? "positron" : "liberty"}`;
 
 const places = [
-  { name: "Big Ben", area: "London", at: [-0.1246, 51.5007] },
-  { name: "Tower Bridge", area: "London", at: [-0.0754, 51.5055] },
-  { name: "British Museum", area: "London", at: [-0.127, 51.5194] },
-  { name: "Eiffel Tower", area: "Paris", at: [2.2945, 48.8584] },
-  { name: "Hallgrímskirkja", area: "Reykjavík", at: [-21.9266, 64.1417] },
-  { name: "Central Park", area: "New York", at: [-73.9665, 40.7812] },
-  { name: "Shibuya Crossing", area: "Tokyo", at: [139.7005, 35.6595] },
-  { name: "Sydney Opera House", area: "Sydney", at: [151.2153, -33.8568] },
+  { name: "University of Portsmouth", area: "BSc Software Engineering", group: "Josh's places", at: [-1.0935, 50.7989] },
+  { name: "London", area: "Live sky & weather", group: "Josh's places", at: [-0.1276, 51.5072] },
+  { name: "Hallgrímskirkja", area: "Reykjavík · Curio solo travel", group: "Curio · Places to explore", at: [-21.9266, 64.1417] },
+  { name: "Shibuya Crossing", area: "Tokyo · Curio solo travel", group: "Curio · Places to explore", at: [139.7005, 35.6595] },
+  { name: "Eiffel Tower", area: "Paris · Curio solo travel", group: "Curio · Places to explore", at: [2.2945, 48.8584] },
+  { name: "Edinburgh Castle", area: "Edinburgh · Curio solo travel", group: "Curio · Places to explore", at: [-3.1999, 55.9486] },
+  { name: "Alfama", area: "Lisbon · Curio solo travel", group: "Curio · Places to explore", at: [-9.1303, 38.7117] },
+  { name: "Sydney Opera House", area: "Sydney · Curio solo travel", group: "Curio · Places to explore", at: [151.2153, -33.8568] },
 ] as const;
 
 export function Maps() {
@@ -119,7 +119,7 @@ export function Maps() {
         <span className={styles.srOnly}>Search places</span>
         <input type="search" placeholder="Search Maps" value={query} onChange={e => setQuery(e.target.value)} />
       </label>
-      <p className={styles.heading}>Places to explore</p>
+      <p className={styles.heading}>Josh&apos;s places &amp; Curio</p>
       <ul className={styles.places}>
         {visible.map(p => <li key={p.name}>
           <button type="button" aria-current={selected === p.name || undefined} onClick={() => go(p)}>

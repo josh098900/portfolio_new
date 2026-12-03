@@ -7,6 +7,7 @@ import { useLive } from "./live";
 import { selectTrack, useMedia } from "./media";
 import { setTheme, usePrefs, useTheme, whenTheme } from "./prefs";
 import { useShell } from "./shell";
+import { haptic, playSound } from "./sound";
 import { useOS } from "./store";
 import styles from "./control-centre.module.css";
 
@@ -14,8 +15,10 @@ function Panel() {
   const theme = useTheme();
   const brightness = usePrefs(s => s.brightness);
   const reduceMotion = usePrefs(s => s.reduceMotion);
+  const soundEffects = usePrefs(s => s.soundEffects);
   const setBrightness = usePrefs(s => s.setBrightness);
   const setReduceMotion = usePrefs(s => s.setReduceMotion);
+  const setSoundEffects = usePrefs(s => s.setSoundEffects);
   const launch = useOS(s => s.launch);
   const setOverlay = useOS(s => s.setOverlay);
   const close = () => setOverlay(null);
@@ -30,13 +33,25 @@ function Panel() {
 
   function switchTheme() {
     const next = dark ? "light" : "dark";
+    playSound("click");
+    haptic();
     setTheme(next);
     whenTheme(next).then(() => flash({ glyph: dark ? "sun" : "moon", title: dark ? "Light Mode" : "Dark Mode", detail: "On", tint: dark ? "#ffd60a" : "#5e9eff" }));
   }
 
   function switchMotion() {
+    playSound("click");
+    haptic();
     setReduceMotion(!reduceMotion);
     flash({ glyph: "motion", title: "Reduce Motion", detail: reduceMotion ? "Off" : "On", tint: "#30d158" });
+  }
+
+  function switchSound() {
+    const next = !soundEffects;
+    setSoundEffects(next);
+    if (next) playSound("pop");
+    haptic();
+    flash({ glyph: next ? "speaker" : "speakerOff", title: "Sound Effects", detail: next ? "On" : "Muted", tint: "#0a84ff" });
   }
 
   return <div className={styles.backdrop} onPointerDown={e => e.target === e.currentTarget && close()}>
@@ -80,6 +95,9 @@ function Panel() {
       </label>
 
       <div className={styles.footer}>
+        <button type="button" className={`${styles.round} glass`} aria-label={soundEffects ? "Mute sound effects" : "Enable sound effects"} aria-pressed={soundEffects} onClick={switchSound}>
+          <Glyph name={soundEffects ? "speaker" : "speakerOff"} size={18} />
+        </button>
         <button type="button" className={`${styles.round} glass`} aria-label="Spotlight" onClick={() => setOverlay("spotlight")}><Glyph name="search" size={20} /></button>
         <button type="button" className={`${styles.pill} glass`} onClick={() => { close(); launch("settings"); }}>Settings…</button>
       </div>

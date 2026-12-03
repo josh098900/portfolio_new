@@ -196,6 +196,34 @@
   text-decoration: none;
 }
 
+.quickRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  width: 100%;
+  margin-top: 12px;
+}
+
+.quickBtn {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 12px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--group-bg);
+  color: var(--accent);
+  font: inherit;
+  font-size: 13px;
+  font-weight: 500;
+}
+
+.quickBtn:hover {
+  background: var(--fill-strong);
+}
+
 .note {
   margin: 14px 0 0;
   color: var(--label-secondary);

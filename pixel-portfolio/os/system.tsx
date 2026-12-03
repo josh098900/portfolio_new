@@ -4,7 +4,9 @@ import { AnimatePresence, domAnimation, LazyMotion, MotionConfig } from "motion/
 import { useEffect, useRef } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { Achievements } from "./achievement-watcher";
+import { ContextMenu } from "./context-menu";
 import { ControlCentre } from "./control-centre";
+import { DesktopLayer } from "./desktop-items";
 import { Dock } from "./dock";
 import { HomeScreen } from "./home-screen";
 import { Glow } from "./glow";
@@ -13,11 +15,13 @@ import { VoiceHUD } from "./voice";
 import { LiquidGlass } from "./liquid-glass";
 import { Magnifier } from "./magnifier";
 import { MenuBar } from "./menu-bar";
+import { NotificationCenter } from "./notification-center";
 import { Pet } from "./pet";
 import { MissionControl, useHotCorners } from "./mission-control";
 import { usePrefs, usePrefsSync } from "./prefs";
 import { appIds, homeRoute, pathFromUrl, routeTitle, routeToPath, type Route } from "./routes";
 import { useShell } from "./shell";
+import { AppSwitcher, ShortcutsSheet } from "./shortcuts";
 import { ScreenSaver } from "./screensaver";
 import { useSpatial } from "./spatial";
 import { Spotlight } from "./spotlight";
@@ -62,8 +66,8 @@ function useUrlSync() {
   }, [store]);
 }
 
-/** ⌘K or Ctrl+K toggles Spotlight (⌘Space belongs to the visitor's own Mac); Esc closes overlays. */
-function useShortcuts() {
+/** Global OS shortcuts: ⌘K Spotlight, ⌘/ Shortcuts, ⌃↑ Mission Control, Esc closes overlays. */
+function useShortcuts(shell: ReturnType<typeof useShell>) {
   const store = useOSStore();
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -71,13 +75,19 @@ function useShortcuts() {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
         event.preventDefault();
         toggleOverlay("spotlight");
+      } else if ((event.metaKey || event.ctrlKey) && event.key === "/") {
+        event.preventDefault();
+        toggleOverlay("shortcuts");
+      } else if (shell === "desktop" && event.ctrlKey && !event.metaKey && !event.altKey && event.key === "ArrowUp") {
+        event.preventDefault();
+        toggleOverlay("mission-control");
       } else if (event.key === "Escape" && overlay) {
         setOverlay(null);
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
-  }, [store]);
+  }, [store, shell]);
 }
 
 /**
@@ -133,7 +143,7 @@ function HomeIndicator() {
 function Desktop() {
   const shell = useShell();
   useUrlSync();
-  useShortcuts();
+  useShortcuts(shell);
   usePrefsSync();
   useVisibleArea();
   useHotCorners(shell);
@@ -151,6 +161,7 @@ function Desktop() {
       <div inert={Boolean(focused) && shell !== null && shell !== "desktop"}>
         <HomeScreen />
       </div>
+      <DesktopLayer shell={shell} />
       <DesktopWidgets />
       <AnimatePresence initial={false}>
         {windows.map(w => <Window key={w.app} window={w} focused={w.app === focused} shell={shell} />)}
@@ -162,6 +173,10 @@ function Desktop() {
     <MissionControl shell={shell} />
     <Spotlight />
     <ControlCentre />
+    <NotificationCenter shell={shell} />
+    <ShortcutsSheet />
+    <AppSwitcher shell={shell} />
+    <ContextMenu />
     <StandBy shell={shell} />
     <Glow />
     <VoiceHUD />

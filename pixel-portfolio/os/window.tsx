@@ -3,9 +3,11 @@
 import { m, useReducedMotion } from "motion/react";
 import { memo, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type PointerEvent as ReactPointerEvent } from "react";
 import { AppContent } from "@/apps";
+import { openContextMenu } from "./context-menu";
 import { usePrefs } from "./prefs";
 import { apps } from "./routes";
 import type { Shell } from "./shell";
+import { playSound } from "./sound";
 import { useOS, type Rect, type WindowState } from "./store";
 import { layoutRect, layouts, snapAt, usableArea, type Layout } from "./tiling";
 import styles from "./window.module.css";
@@ -150,6 +152,8 @@ function TrafficLights({ app, zoomed, onTile }: { app: WindowState["app"]; zoome
 export const Window = memo(function Window({ window: win, focused, shell }: { window: WindowState; focused: boolean; shell: Shell | null }) {
   const ref = useRef<HTMLElement>(null);
   const focus = useOS(s => s.focus);
+  const close = useOS(s => s.close);
+  const minimise = useOS(s => s.minimise);
   const setRect = useOS(s => s.setRect);
   const toggleZoom = useOS(s => s.toggleZoom);
   const navigate = useOS(s => s.navigate);
@@ -237,6 +241,7 @@ export const Window = memo(function Window({ window: win, focused, shell }: { wi
       end: () => {
         preview?.remove();
         if (!landing) return null;
+        playSound("snap");
         window.dispatchEvent(new CustomEvent("josh:achieve", { detail: "tiling" }));
         return layoutRect(landing, area, { w: el.offsetWidth, h: el.offsetHeight });
       },
@@ -251,8 +256,29 @@ export const Window = memo(function Window({ window: win, focused, shell }: { wi
   function tile(layout: Layout) {
     const area = usableArea(), el = ref.current;
     if (!area || !el) return;
+    playSound("snap");
     setRect(win.app, layoutRect(layout, area, { w: el.offsetWidth, h: el.offsetHeight }));
     if (layout !== "fill" && layout !== "centre") window.dispatchEvent(new CustomEvent("josh:achieve", { detail: "tiling" }));
+  }
+
+  function onContextMenu(event: React.MouseEvent<HTMLElement>) {
+    if (!desktop) return;
+    const target = event.target as HTMLElement;
+    if (!target.closest("[data-drag-region]") || target.closest(interactive)) return;
+    focus(win.app);
+    openContextMenu(event, [
+      { label: "Tile Left", action: () => tile("left") },
+      { label: "Tile Right", action: () => tile("right") },
+      { label: "Tile Top", action: () => tile("top") },
+      { label: "Tile Bottom", action: () => tile("bottom") },
+      "separator",
+      { label: "Fill", action: () => tile("fill") },
+      { label: "Centre", action: () => tile("centre") },
+      { label: win.zoomed ? `Restore ${info.name}` : `Zoom ${info.name}`, action: () => toggleZoom(win.app) },
+      "separator",
+      { label: `Minimise ${info.name}`, action: () => minimise(win.app) },
+      { label: `Close ${info.name}`, danger: true, action: () => close(win.app) },
+    ]);
   }
 
   function onResizeStart(edge: Edge, event: ReactPointerEvent) {
@@ -300,6 +326,7 @@ export const Window = memo(function Window({ window: win, focused, shell }: { wi
     inert={win.minimised || (!desktop && shell !== null && !focused)}
     onPointerDown={onPointerDown}
     onDoubleClick={onDoubleClick}
+    onContextMenu={onContextMenu}
     initial={hidden}
     animate={win.minimised && !genie ? hidden : { opacity: 1, scale: 1, y: 0 }}
     exit={{ opacity: 0, scale: desktop ? 0.92 : 0.88, transition: { duration: 0.18 } }}

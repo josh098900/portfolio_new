@@ -21,7 +21,7 @@ export const apps: Record<AppId, AppInfo> = {
   notes: { name: "Notes", description: "About me, highlights and the Curio devlog.", size: { w: 960, h: 620 }, minSize: { w: 360, h: 320 }, ready: true },
   projects: { name: "Projects", description: "Case studies of the things I've built.", size: { w: 1040, h: 660 }, minSize: { w: 360, h: 320 }, ready: true },
   resume: { name: "Résumé", description: "My CV, ready to read or save as a PDF.", size: { w: 760, h: 820 }, minSize: { w: 340, h: 320 }, ready: true },
-  contact: { name: "Contacts", description: "How to reach me: LinkedIn and GitHub.", size: { w: 620, h: 560 }, minSize: { w: 340, h: 320 }, ready: true },
+  contact: { name: "Contacts", description: "How to reach me: LinkedIn and GitHub.", size: { w: 620, h: 630 }, minSize: { w: 340, h: 320 }, ready: true },
   messages: { name: "Messages", description: "Ask my AI assistant about my work.", size: { w: 760, h: 560 }, minSize: { w: 340, h: 320 }, ready: true },
   maps: { name: "Maps", description: "A map of the world to explore.", size: { w: 980, h: 640 }, minSize: { w: 360, h: 320 }, ready: true },
   photos: { name: "Photos", description: "Screenshots and photos.", size: { w: 960, h: 640 }, minSize: { w: 360, h: 320 }, ready: true },

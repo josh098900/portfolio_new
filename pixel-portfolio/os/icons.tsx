@@ -1,128 +1,251 @@
-import type { CSSProperties, ReactNode } from "react";
+import { useId, type CSSProperties, type ReactNode } from "react";
 import type { AppId } from "./routes";
 import styles from "./icons.module.css";
 
-// Original artwork in the spirit of the platform, not copies of Apple's icons.
-const art: Record<AppId, { background: string; glyph: ReactNode }> = {
+// Original dimensional artwork in the spirit of macOS / iOS Liquid Glass icons.
+const gearTeeth = Array.from({ length: 12 }, (_, i) => i * 30);
+const photoPetals = [
+  { angle: 0, fill: "#ff9f0a" },
+  { angle: 45, fill: "#ffd60a" },
+  { angle: 90, fill: "#30d158" },
+  { angle: 135, fill: "#32ade6" },
+  { angle: 180, fill: "#0a84ff" },
+  { angle: 225, fill: "#5e5ce6" },
+  { angle: 270, fill: "#bf5af2" },
+  { angle: 315, fill: "#ff375f" },
+] as const;
+
+const art: Record<AppId, { background: string; glyph: (id: string) => ReactNode }> = {
   notes: {
-    background: "linear-gradient(180deg, #fffdf6, #f1ece0)",
-    glyph: <>
-      <path d="M0 0h60v17H0z" fill="#fbc72e" />
-      {[27, 35, 43, 51].map(y => <path key={y} d={`M9 ${y}h42`} stroke="#d8d2c4" strokeWidth="1.4" />)}
+    background: "linear-gradient(180deg, #fffef9 0%, #f5f1e6 100%)",
+    glyph: id => <>
+      <defs>
+        <linearGradient id={`${id}-notes-top`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffd43b" />
+          <stop offset="100%" stopColor="#f0a800" />
+        </linearGradient>
+      </defs>
+      <rect x="0" y="0" width="60" height="17.5" fill={`url(#${id}-notes-top)`} />
+      <rect x="0" y="17.5" width="60" height="2" fill="#000" opacity="0.06" />
+      <path d="M5 17.5h50" stroke="#fff" strokeWidth="1.2" strokeDasharray="1.8 3.2" opacity="0.55" />
+      {[26.5, 34.5, 42.5, 50.5].map(y => <path key={y} d={`M8.5 ${y}h43`} stroke="#d7d1c3" strokeWidth="1.35" strokeLinecap="round" />)}
+      <circle cx="13" cy="30.5" r="2.2" fill="#f0a800" opacity="0.9" />
+      <path d="M18.5 30.5h22M18.5 38.5h28M18.5 46.5h17" stroke="#b8b09e" strokeWidth="1.8" strokeLinecap="round" opacity="0.65" />
     </>,
   },
   projects: {
-    background: "linear-gradient(180deg, #6fd0ff, #1f7bf2)",
-    glyph: <>
-      <path d="M12 19a3 3 0 0 1 3-3h9.5l4 4H45a3 3 0 0 1 3 3v19a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z" fill="#fff" opacity=".55" />
-      <path d="M12 25a3 3 0 0 1 3-3h30a3 3 0 0 1 3 3v17a3 3 0 0 1-3 3H15a3 3 0 0 1-3-3z" fill="#fff" />
-      <path d="M24 33.5h12" stroke="#2f8cf5" strokeWidth="2.6" strokeLinecap="round" />
+    background: "linear-gradient(180deg, #74d4ff 0%, #2484f7 56%, #1361d9 100%)",
+    glyph: id => <>
+      <defs>
+        <linearGradient id={`${id}-folder-back`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" stopOpacity="0.82" />
+          <stop offset="100%" stopColor="#c7e6ff" stopOpacity="0.55" />
+        </linearGradient>
+        <linearGradient id={`${id}-folder-front`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#e6f3ff" />
+        </linearGradient>
+      </defs>
+      <path d="M10 18.5a4 4 0 0 1 4-4h10.2a3 3 0 0 1 2.2 1l2.6 2.8H46a4 4 0 0 1 4 4v21a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4z" fill={`url(#${id}-folder-back)`} />
+      <rect x="14" y="19.5" width="32" height="8" rx="2.5" fill="#fff" opacity="0.9" />
+      <rect x="10" y="23" width="40" height="24.5" rx="4.5" fill={`url(#${id}-folder-front)`} />
+      <path d="M11 24.2h38" stroke="#fff" strokeWidth="1.1" opacity="0.9" />
+      <rect x="22" y="33.5" width="16" height="3.2" rx="1.6" fill="#2382f6" opacity="0.72" />
     </>,
   },
   resume: {
-    background: "linear-gradient(180deg, #ffb340, #ff7a00)",
-    glyph: <>
-      <path d="M18 10h17l9 9v29a3 3 0 0 1-3 3H18a3 3 0 0 1-3-3V13a3 3 0 0 1 3-3z" fill="#fff" />
-      <path d="M35 10v7a2 2 0 0 0 2 2h7" fill="#ffd9a8" />
-      <circle cx="23.5" cy="24" r="3.5" fill="#ff8a1f" />
-      {[[30, 38, 31], [21, 38, 37], [21, 34, 42]].map(([x1, x2, y]) => <path key={y} d={`M${x1} ${y}H${x2}`} stroke="#ffbf80" strokeWidth="2.2" strokeLinecap="round" />)}
+    background: "linear-gradient(160deg, #ffc14d 0%, #ff8814 55%, #e8590c 100%)",
+    glyph: id => <>
+      <defs>
+        <linearGradient id={`${id}-doc`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#ffffff" />
+          <stop offset="100%" stopColor="#fff4e6" />
+        </linearGradient>
+      </defs>
+      <path d="M16.5 10.5h18.5l9.5 9.5v28a3.5 3.5 0 0 1-3.5 3.5H16.5a3.5 3.5 0 0 1-3.5-3.5V14a3.5 3.5 0 0 1 3.5-3.5z" fill="#000" opacity="0.14" transform="translate(0 1.4)" />
+      <path d="M16.5 10h18.5l9.5 9.5v28a3.5 3.5 0 0 1-3.5 3.5H16.5a3.5 3.5 0 0 1-3.5-3.5V13.5a3.5 3.5 0 0 1 3.5-3.5z" fill={`url(#${id}-doc)`} />
+      <path d="M35 10v7a2.5 2.5 0 0 0 2.5 2.5h7" fill="#ffd29d" />
+      <circle cx="22.5" cy="22.5" r="4.2" fill="#ff7f11" />
+      <circle cx="22.5" cy="21.4" r="1.4" fill="#fff" />
+      <path d="M19.8 25.4c.6-1.4 1.6-2 2.7-2s2.1.6 2.7 2" fill="#fff" />
+      <path d="M29.5 21h9.5M29.5 25h7.5M18.5 32.5h20.5M18.5 37.5h20.5M18.5 42.5h14" stroke="#f09a4a" strokeWidth="2.1" strokeLinecap="round" opacity="0.72" />
     </>,
   },
   contact: {
-    background: "linear-gradient(180deg, #c9a27a, #8c6239)",
-    glyph: <>
-      <rect x="13" y="10" width="34" height="40" rx="5" fill="#f7efe4" />
-      <path d="M13 17h-3M13 25h-3M13 33h-3M13 41h-3" stroke="#f7efe4" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="30" cy="25.5" r="6" fill="#a47a52" />
-      <path d="M19.5 42c1.5-6 5.7-9 10.5-9s9 3 10.5 9z" fill="#a47a52" />
+    background: "linear-gradient(180deg, #b9936c 0%, #865d38 100%)",
+    glyph: () => <>
+      <rect x="44" y="13" width="5" height="8" rx="1.5" fill="#ff6b6b" />
+      <rect x="44" y="22.5" width="5" height="8" rx="1.5" fill="#ffd166" />
+      <rect x="44" y="32" width="5" height="8" rx="1.5" fill="#4ecdc4" />
+      <rect x="44" y="41.5" width="5" height="6.5" rx="1.5" fill="#5e9eff" />
+      <rect x="12" y="10" width="34" height="40" rx="5" fill="#000" opacity="0.16" transform="translate(0 1.4)" />
+      <rect x="12" y="10" width="34" height="40" rx="5" fill="#fbf5ec" />
+      <rect x="12" y="10" width="5.5" height="40" rx="2.5" fill="#eadbc8" />
+      <path d="M11 17h3M11 25h3M11 33h3M11 41h3" stroke="#9e744e" strokeWidth="2.2" strokeLinecap="round" />
+      <circle cx="31.5" cy="25.5" r="6.2" fill="#a27750" />
+      <path d="M21 42c1.6-6.2 5.8-9.2 10.5-9.2s8.9 3 10.5 9.2z" fill="#a27750" />
     </>,
   },
   messages: {
-    background: "linear-gradient(180deg, #6ee774, #19b43a)",
-    glyph: <path d="M30 13c-11 0-19.5 7.3-19.5 16.3 0 5 2.7 9.5 7 12.5-.4 2.6-1.7 5-3.8 7 3.7-.2 7-1.6 9.4-3.7 2.2.6 4.5.9 6.9.9 11 0 19.5-7.3 19.5-16.4S41 13 30 13z" fill="#fff" />,
+    background: "linear-gradient(180deg, #6ef278 0%, #24c947 58%, #159e33 100%)",
+    glyph: () => <>
+      <path d="M30 14c-11 0-19.5 7.2-19.5 16.2 0 5 2.7 9.4 7 12.4-.4 2.6-1.7 5-3.8 7 3.7-.2 7-1.6 9.4-3.7 2.2.6 4.5.9 6.9.9 11 0 19.5-7.2 19.5-16.4S41 14 30 14z" fill="#000" opacity="0.14" transform="translate(0 1.2)" />
+      <path d="M30 13c-11 0-19.5 7.2-19.5 16.2 0 5 2.7 9.4 7 12.4-.4 2.6-1.7 5-3.8 7 3.7-.2 7-1.6 9.4-3.7 2.2.6 4.5.9 6.9.9 11 0 19.5-7.2 19.5-16.4S41 13 30 13z" fill="#fff" />
+      <circle cx="22.5" cy="29.5" r="2.2" fill="#23c446" opacity="0.35" />
+      <circle cx="30" cy="29.5" r="2.2" fill="#23c446" opacity="0.55" />
+      <circle cx="37.5" cy="29.5" r="2.2" fill="#23c446" opacity="0.75" />
+    </>,
   },
   maps: {
-    background: "linear-gradient(160deg, #8ce5a8, #3fbf8a 55%, #2aa3e8)",
-    glyph: <>
-      <path d="M8 46 22 40l16 6 14-6" fill="none" stroke="#fff" strokeWidth="3" strokeLinejoin="round" opacity=".7" />
-      <path d="M30 10c-6 0-10.5 4.6-10.5 10.4C19.5 28 30 38 30 38s10.5-10 10.5-17.6C40.5 14.6 36 10 30 10z" fill="#fff" />
-      <circle cx="30" cy="20.5" r="4" fill="#3fbf8a" />
+    background: "linear-gradient(180deg, #dff5d8 0%, #bfe6b5 100%)",
+    glyph: () => <>
+      <path d="M0 0h28l-6 60H0z" fill="#e9f5e1" />
+      <path d="M38 0h22v60H30z" fill="#92d6ff" />
+      <path d="M0 38l60-12v9L0 47z" fill="#ffffff" />
+      <path d="M24 0l10 60h-7L17 0z" fill="#ffd466" />
+      <rect x="10" y="11" width="12" height="11" rx="2" fill="#7dd67c" opacity="0.75" />
+      <circle cx="30" cy="30" r="14" fill="#0a84ff" opacity="0.16" />
+      <circle cx="30" cy="30" r="10.5" fill="#0a84ff" stroke="#fff" strokeWidth="2.5" />
+      <path d="M30 23.2 35 35l-5-2.5L25 35z" fill="#fff" />
     </>,
   },
   photos: {
-    background: "linear-gradient(180deg, #ffd56b, #ff7b54)",
-    glyph: <>
-      <circle cx="40" cy="20" r="6" fill="#fff" />
-      <path d="M8 46 22 28l9 11 6-7 15 14z" fill="#fff" />
-    </>,
+    background: "linear-gradient(180deg, #ffffff 0%, #f1f2f6 100%)",
+    glyph: () => <g style={{ isolation: "isolate" }}>
+      {photoPetals.map(({ angle, fill }) => (
+        <rect
+          key={angle}
+          x="25.2"
+          y="8.5"
+          width="9.6"
+          height="19.5"
+          rx="4.8"
+          fill={fill}
+          opacity="0.88"
+          style={{ mixBlendMode: "multiply" }}
+          transform={`rotate(${angle} 30 30)`}
+        />
+      ))}
+      <circle cx="30" cy="30" r="4.5" fill="#fff" opacity="0.92" />
+    </g>,
   },
   music: {
-    background: "linear-gradient(180deg, #ff6f8e, #f72b4d)",
-    glyph: <path d="M25 41.5V18.2l19-4.2v23.5M25 41.5a5.5 4.5 0 1 1-11 0 5.5 4.5 0 0 1 11 0zm19-4a5.5 4.5 0 1 1-11 0 5.5 4.5 0 0 1 11 0zM25 24.5l19-4.2" fill="none" stroke="#fff" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" />,
+    background: "linear-gradient(180deg, #ff6284 0%, #fa2449 62%, #d81038 100%)",
+    glyph: () => <>
+      <g fill="#000" opacity="0.16" transform="translate(0 1.4)">
+        <path d="M23 17.5 43.5 13v24.5h-4V21.2l-12.5 2.8v18h-4z" />
+        <ellipse cx="20" cy="42.5" rx="6.2" ry="4.7" transform="rotate(-14 20 42.5)" />
+        <ellipse cx="37.5" cy="38.2" rx="6.2" ry="4.7" transform="rotate(-14 37.5 38.2)" />
+      </g>
+      <path d="M23 17.5 43.5 13v24.5h-4V21.2l-12.5 2.8v18h-4z" fill="#fff" />
+      <ellipse cx="20" cy="42.5" rx="6.2" ry="4.7" fill="#fff" transform="rotate(-14 20 42.5)" />
+      <ellipse cx="37.5" cy="38.2" rx="6.2" ry="4.7" fill="#fff" transform="rotate(-14 37.5 38.2)" />
+    </>,
   },
   appstore: {
-    // Three rounded sticks of blue glass forming an A, crossing near the top.
-    // Each has a light edge where it catches the light, and "screen" blending
-    // makes the crossings brighter, the way overlapping glass does.
-    background: "linear-gradient(180deg, #2c2c31, #0b0b0e)",
-    glyph: <g strokeLinecap="round" style={{ isolation: "isolate" }}>
+    // Three luminous glass bars forming an A on a deep cobalt-to-azure backdrop.
+    background: "linear-gradient(180deg, #27a4ff 0%, #0d6bf2 60%, #0949c4 100%)",
+    glyph: () => <g strokeLinecap="round" style={{ isolation: "isolate" }}>
       {([
-        ["M16.5 46 33.8 10.2", "M17.9 43.1 32.4 13.1", "-1.7 -0.8"],
-        ["M43.5 46 26.2 10.2", "M42.1 43.1 27.6 13.1", "1.7 -0.8"],
-        ["M11 38h38", "M14.2 38h31.6", "0 -1.9"],
+        ["M16.5 46 33.8 11.2", "M17.9 43.2 32.4 14", "-1.5 -0.7"],
+        ["M43.5 46 26.2 11.2", "M42.1 43.2 27.6 14", "1.5 -0.7"],
+        ["M11.5 38.2h37", "M14.5 38.2h31", "0 -1.6"],
       ] as const).map(([stick, edge, shift]) => <g key={stick} style={{ mixBlendMode: "screen" }}>
-        <path d={stick} stroke="#3a8fff" strokeWidth="6.6" opacity="0.9" />
-        <path d={edge} stroke="#a8d8ff" strokeWidth="1.3" opacity="0.55" transform={`translate(${shift})`} />
+        <path d={stick} stroke="#ffffff" strokeWidth="6.2" opacity="0.88" />
+        <path d={edge} stroke="#d4f0ff" strokeWidth="1.2" opacity="0.6" transform={`translate(${shift})`} />
       </g>)}
     </g>,
   },
   tv: {
-    background: "linear-gradient(180deg, #3a3a3e, #0c0c0d)",
-    glyph: <>
-      <rect x="10" y="15" width="40" height="26" rx="4" fill="none" stroke="#fff" strokeWidth="3" />
-      <path d="M22 47h16" stroke="#fff" strokeWidth="3" strokeLinecap="round" />
-      <path d="m26.5 22.5 10 5.5-10 5.5z" fill="#fff" />
+    background: "linear-gradient(180deg, #2f3138 0%, #0d0e12 100%)",
+    glyph: id => <>
+      <defs>
+        <radialGradient id={`${id}-tv-glow`} cx="50%" cy="46%" r="48%">
+          <stop offset="0%" stopColor="#64d2ff" stopOpacity="0.34" />
+          <stop offset="100%" stopColor="#64d2ff" stopOpacity="0" />
+        </radialGradient>
+      </defs>
+      <circle cx="30" cy="28" r="24" fill={`url(#${id}-tv-glow)`} />
+      <rect x="9.5" y="14" width="41" height="27.5" rx="5" fill="#17181d" stroke="#ffffff" strokeOpacity="0.82" strokeWidth="2.4" />
+      <path d="M21 47.2h18" stroke="#ffffff" strokeOpacity="0.85" strokeWidth="2.8" strokeLinecap="round" />
+      <path d="m26.5 21.8 10.5 6-10.5 6z" fill="#fff" />
     </>,
   },
   arcade: {
-    background: "linear-gradient(180deg, #b989ff, #6a35f5)",
-    glyph: <>
-      <path d="M19 20h22c6 0 10 5.5 10 13 0 6-2.7 9.5-6 9.5-3.4 0-5.5-4.5-8-4.5H23c-2.5 0-4.6 4.5-8 4.5-3.3 0-6-3.5-6-9.5 0-7.5 4-13 10-13z" fill="#fff" />
-      <path d="M20 26v8m-4-4h8" stroke="#7a48f7" strokeWidth="2.6" strokeLinecap="round" />
-      <circle cx="38" cy="28" r="2.3" fill="#7a48f7" /><circle cx="43" cy="32.5" r="2.3" fill="#7a48f7" />
+    background: "linear-gradient(160deg, #b87dff 0%, #6f35f5 55%, #461ec2 100%)",
+    glyph: () => <>
+      <path d="M19 20.5h22c6 0 10 5.5 10 13 0 6-2.7 9.5-6 9.5-3.4 0-5.5-4.5-8-4.5H23c-2.5 0-4.6 4.5-8 4.5-3.3 0-6-3.5-6-9.5 0-7.5 4-13 10-13z" fill="#000" opacity="0.18" transform="translate(0 1.6)" />
+      <path d="M19 19.5h22c6 0 10 5.5 10 13 0 6-2.7 9.5-6 9.5-3.4 0-5.5-4.5-8-4.5H23c-2.5 0-4.6 4.5-8 4.5-3.3 0-6-3.5-6-9.5 0-7.5 4-13 10-13z" fill="#fff" />
+      <path d="M20 25.5v8m-4-4h8" stroke="#6431e0" strokeWidth="2.8" strokeLinecap="round" />
+      <circle cx="38.2" cy="26.5" r="2.2" fill="#ff375f" />
+      <circle cx="43.2" cy="30.5" r="2.2" fill="#30d158" />
+      <circle cx="38.2" cy="34.2" r="2.2" fill="#0a84ff" />
+      <circle cx="33.5" cy="30.5" r="2.2" fill="#ff9f0a" />
     </>,
   },
   activity: {
-    background: "linear-gradient(180deg, #2a2a2e, #0b0b0c)",
-    glyph: <>
-      {[[19, "#ff3d71"], [13.5, "#a6f53b"], [8, "#3de0ff"]].map(([r, color]) =>
-        <circle key={color} cx="30" cy="30" r={r} fill="none" stroke={color as string} strokeWidth="4.6" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * (r as number) * 0.78} 999`} transform="rotate(-90 30 30)" />)}
+    background: "linear-gradient(180deg, #25262b 0%, #09090b 100%)",
+    glyph: () => <>
+      {([
+        [19.5, "#ff375f", 0.84],
+        [13.8, "#a6f53b", 0.72],
+        [8.2, "#3de0ff", 0.62],
+      ] as const).map(([r, color, pct]) => (
+        <g key={color}>
+          <circle cx="30" cy="30" r={r} fill="none" stroke={color} strokeOpacity="0.22" strokeWidth="4.4" />
+          <circle cx="30" cy="30" r={r} fill="none" stroke={color} strokeWidth="4.4" strokeLinecap="round" strokeDasharray={`${2 * Math.PI * r * pct} 999`} transform="rotate(-90 30 30)" />
+        </g>
+      ))}
     </>,
   },
   terminal: {
-    background: "linear-gradient(180deg, #4a4a4f, #1c1c1f)",
-    glyph: <>
-      <rect x="9.5" y="12.5" width="41" height="35" rx="5" fill="#0d0d0f" stroke="#6b6b70" />
-      <path d="m16 22 6 5-6 5" fill="none" stroke="#e7e7ea" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" />
-      <path d="M25 33h10" stroke="#e7e7ea" strokeWidth="2.6" strokeLinecap="round" />
+    background: "linear-gradient(180deg, #d8d9de 0%, #8f9199 100%)",
+    glyph: () => <>
+      <rect x="6" y="7" width="48" height="46" rx="9" fill="#101114" stroke="#45474e" strokeWidth="1.2" />
+      <rect x="7" y="8" width="46" height="14" rx="8" fill="#fff" opacity="0.06" />
+      <path d="m14.5 22 6.8 5.5-6.8 5.5" fill="none" stroke="#30d158" strokeWidth="3.2" strokeLinecap="round" strokeLinejoin="round" />
+      <path d="M25.5 33.5h12.5" stroke="#ffffff" strokeWidth="3.2" strokeLinecap="round" />
     </>,
   },
   settings: {
-    background: "linear-gradient(180deg, #d4d4d8, #8d8d93)",
-    glyph: <>
-      <circle cx="30" cy="30" r="15" fill="none" stroke="#fff" strokeWidth="7" strokeDasharray="5.2 2.65" />
-      <circle cx="30" cy="30" r="11.5" fill="#6e6e73" />
-      <circle cx="30" cy="30" r="5" fill="#d4d4d8" />
+    background: "linear-gradient(180deg, #e7e8ec 0%, #aeb1ba 54%, #828691 100%)",
+    glyph: id => <>
+      <defs>
+        <linearGradient id={`${id}-gear-ring`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#63666f" />
+          <stop offset="50%" stopColor="#3c3e45" />
+          <stop offset="100%" stopColor="#26282d" />
+        </linearGradient>
+        <linearGradient id={`${id}-gear-face`} x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stopColor="#f5f6f8" />
+          <stop offset="100%" stopColor="#b9bcc6" />
+        </linearGradient>
+      </defs>
+      <circle cx="30" cy="31.2" r="21" fill="#000" opacity="0.18" />
+      <g fill={`url(#${id}-gear-ring)`}>
+        {gearTeeth.map(deg => (
+          <rect key={deg} x="27.2" y="6.8" width="5.6" height="8" rx="1.6" transform={`rotate(${deg} 30 30)`} />
+        ))}
+        <circle cx="30" cy="30" r="18.2" />
+      </g>
+      <circle cx="30" cy="30" r="14.2" fill={`url(#${id}-gear-face)`} stroke="#fff" strokeOpacity="0.55" strokeWidth="0.8" />
+      <circle cx="30" cy="30" r="11.2" fill="#2c2e34" />
+      {[0, 60, 120].map(deg => (
+        <rect key={deg} x="28.3" y="18.5" width="3.4" height="23" rx="1.4" fill={`url(#${id}-gear-face)`} transform={`rotate(${deg} 30 30)`} />
+      ))}
+      <circle cx="30" cy="30" r="6.6" fill={`url(#${id}-gear-face)`} stroke="#4c4f57" strokeWidth="1" />
+      <circle cx="30" cy="30" r="3.4" fill="#3a3d45" />
     </>,
   },
 };
 
 /** Without a size, the icon takes --icon-size from CSS so layouts can resize it per shell. */
 export function AppIcon({ app, size, className }: { app: AppId; size?: number; className?: string }) {
+  const id = useId();
   const { background, glyph } = art[app];
   const style = { background, ...(size ? { "--icon-size": `${size}px` } : null) } as CSSProperties;
   return <span className={`${styles.icon} ${className ?? ""}`} style={style} aria-hidden="true" data-icon>
-    <svg viewBox="0 0 60 60">{glyph}</svg>
+    <svg viewBox="0 0 60 60">{glyph(id)}</svg>
   </span>;
 }
 
@@ -198,6 +321,13 @@ const glyphs = {
   rain: <><path d="M7.2 14.5h10.3a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4 3.3 3.3 0 0 0 .1 6.6z" fill="#fff" /><path d="m8.5 17.5-1 2.5M12.5 17.5l-1 2.5M16.5 17.5l-1 2.5" stroke="#64d2ff" strokeWidth="1.9" strokeLinecap="round" /></>,
   snow: <><path d="M7.2 14.5h10.3a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4 3.3 3.3 0 0 0 .1 6.6z" fill="#fff" /><path d="M8 18.5h.01M12 20.5h.01M16 18.5h.01" stroke="#fff" strokeWidth="2.6" strokeLinecap="round" /></>,
   thunder: <><path d="M7.2 14.5h10.3a4 4 0 0 0 .4-8 5.6 5.6 0 0 0-10.8 1.4 3.3 3.3 0 0 0 .1 6.6z" fill="#fff" /><path d="m12.8 15-2.6 4h3l-1.7 3.6" fill="none" stroke="#ffd60a" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" /></>,
+  bell: <path d="M6.5 16.5h11l-1.3-2.2V10a4.2 4.2 0 1 0-8.4 0v4.3zM10 19a2 2 0 0 0 4 0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />,
+  keyboard: <><rect x="2.5" y="6" width="19" height="12" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M6 10h.01M9.5 10h.01M13 10h.01M16.5 10h.01M8 14h8" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
+  copy: <><rect x="8.5" y="8.5" width="11" height="11.5" rx="2" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M5.5 15.5H5a2 2 0 0 1-2-2V5.5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v.5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" /></>,
+  download: <path d="M12 4v11m0 0-4-4m4 4 4-4M4.5 18.5h15" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" />,
+  sparkles: <path d="m12 3 1.7 5.3L19 10l-5.3 1.7L12 17l-1.7-5.3L5 10l5.3-1.7zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor" />,
+  speakerOff: <path d="M4 9.5h3l4.5-4v13L7 14.5H4zM16 9.5l5 5m0-5-5 5" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />,
+  calculator: <><rect x="5" y="3.5" width="14" height="17" rx="2.5" fill="none" stroke="currentColor" strokeWidth="1.8" /><path d="M8.5 7.5h7M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01" stroke="currentColor" strokeWidth="2" strokeLinecap="round" /></>,
 } as const;
 
 export type GlyphName = keyof typeof glyphs;

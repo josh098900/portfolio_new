@@ -77,12 +77,26 @@
   text-shadow: none;
 }
 
+.clockBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 0 8px;
+}
+
 .right time {
   min-width: 13ch;
-  margin-left: 6px;
-  margin-right: 6px;
   font-variant-numeric: tabular-nums;
   text-align: right;
+}
+
+.unread {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-fill);
+  box-shadow: 0 0 0 1.5px rgb(255 255 255 / 0.65);
 }
 
 /* Glass dropdown menus */

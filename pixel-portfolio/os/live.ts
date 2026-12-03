@@ -17,6 +17,16 @@ export type Alert = {
   tint?: string;
 };
 
+export type NotificationItem = {
+  id: number;
+  glyph: GlyphName;
+  title: string;
+  body?: string;
+  app?: AppId;
+  tint?: string;
+  at: number;
+};
+
 type Live = {
   /** True while the assistant is writing a reply. */
   thinking: boolean;
@@ -29,6 +39,12 @@ type Live = {
   /** Set while the assistant's voice plays; `stop` silences it. */
   speaking: { stop: () => void } | null;
   alert: Alert | null;
+  /** Session notifications shown in Notification Center. */
+  notifications: NotificationItem[];
+  unread: number;
+  pushNotification: (item: Omit<NotificationItem, "id" | "at">) => void;
+  clearNotifications: () => void;
+  markRead: () => void;
   /** Terminal's rain, snow and clear commands override London's real weather until reload. */
   sky: "live" | "rain" | "snow" | "clear";
   setSky: (sky: Live["sky"]) => void;
@@ -65,6 +81,14 @@ export const useLive = create<Live>()((set, get) => {
     setVoice: patch => set(patch),
     speaking: null,
     alert: null,
+    notifications: [],
+    unread: 0,
+    pushNotification: item => set(state => ({
+      notifications: [{ ...item, id: nextId++, at: Date.now() }, ...state.notifications].slice(0, 12),
+      unread: state.unread + 1,
+    })),
+    clearNotifications: () => set({ notifications: [], unread: 0 }),
+    markRead: () => set({ unread: 0 }),
     sky: "live",
     setSky: sky => set({ sky }),
     setThinking: thinking => set({ thinking }),

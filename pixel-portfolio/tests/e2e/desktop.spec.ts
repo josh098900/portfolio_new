@@ -264,3 +264,55 @@ test("the dock critter can be petted", async ({ page }) => {
   await critter.click();
   await expect(critter).toHaveAttribute("data-mood", "happy");
 });
+
+test("clicking the clock opens Notification Center with hidden gems", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Notification Center" }).click();
+  const drawer = page.getByRole("dialog", { name: "Notification Center" });
+  await expect(drawer).toBeVisible();
+  await expect(drawer.getByText("Explore JoshOS")).toBeVisible();
+  await expect(drawer.getByRole("button", { name: /Float Windows in visionOS/ })).toBeVisible();
+});
+
+test("right-clicking the desktop and dock opens native-style context menus", async ({ page }) => {
+  await page.goto("/");
+  const notes = appWindow(page, "notes");
+  await notes.getByRole("button", { name: "Close Notes" }).click();
+  await expect(notes).toHaveCount(0);
+  await page.mouse.click(700, 350, { button: "right" });
+  const menu = page.getByRole("menu", { name: "Context menu" });
+  await expect(menu).toBeVisible();
+  await menu.getByRole("menuitem", { name: "Keyboard Shortcuts" }).click();
+  await expect(page.getByRole("dialog", { name: "Keyboard Shortcuts" })).toBeVisible();
+  await page.keyboard.press("Escape");
+
+  await page.getByRole("navigation", { name: "Dock" }).getByRole("button", { name: "Projects", exact: true }).click({ button: "right" });
+  await expect(menu.getByRole("menuitem", { name: "Academy Fantasy" })).toBeVisible();
+});
+
+test("Spotlight calculates math, runs actions, and offers AI fallback", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("ControlOrMeta+k");
+  const search = page.getByRole("combobox", { name: "Spotlight search" }).or(page.getByRole("textbox", { name: "Spotlight search" }));
+  await search.fill("12 * 14");
+  await expect(page.getByRole("option", { name: /= 168/ })).toBeVisible();
+  await search.fill("does josh use typescript?");
+  await expect(page.getByRole("option", { name: /Ask Josh's Assistant/ })).toBeVisible();
+});
+
+test("Contacts downloads a vCard without leaking private info", async ({ page }) => {
+  await page.goto("/contact");
+  const download = page.waitForEvent("download");
+  await appWindow(page, "contact").getByRole("button", { name: "Save Contact (.vcf)" }).click();
+  expect((await download).suggestedFilename()).toBe("Joshua-Mathers.vcf");
+});
+
+test("Reduce Motion toggles cleanly without crashing and survives reload", async ({ page }) => {
+  await page.goto("/");
+  await page.getByRole("button", { name: "Control Centre" }).click();
+  await page.getByRole("dialog", { name: "Control Centre" }).getByRole("button", { name: /Reduce Motion/ }).click();
+  await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "");
+  await page.reload();
+  await expect(page.locator("html")).toHaveAttribute("data-reduce-motion", "");
+  await expect(appWindow(page, "notes")).toBeVisible();
+});

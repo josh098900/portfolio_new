@@ -96,7 +96,7 @@ function CaseStudy({ project, onOpen }: { project: Project; onOpen: (slug: strin
   </article>;
 }
 
-function QuickLook({ project, onOpen, onClose }: { project: Project; onOpen: () => void; onClose: () => void }) {
+function QuickLook({ project, onOpen, onClose, onStep }: { project: Project; onOpen: () => void; onClose: () => void; onStep: (delta: number) => void }) {
   const ref = useRef<HTMLDivElement>(null);
   // React's autoFocus only applies to form controls, so focus the dialog by hand
   // and hand focus back to the project when it closes.
@@ -107,7 +107,11 @@ function QuickLook({ project, onOpen, onClose }: { project: Project; onOpen: () 
   }, []);
   return <div className={styles.quickLookScrim} onClick={onClose}>
     <div ref={ref} className={styles.quickLook} role="dialog" aria-modal="true" aria-label={`Quick Look: ${project.title}`} tabIndex={-1} onClick={e => e.stopPropagation()}
-      onKeyDown={e => { if (e.key === "Escape" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onClose(); } }}>
+      onKeyDown={e => {
+        if (e.key === "Escape" || e.key === " ") { e.preventDefault(); e.stopPropagation(); onClose(); }
+        else if (e.key === "ArrowRight") { e.preventDefault(); onStep(1); }
+        else if (e.key === "ArrowLeft") { e.preventDefault(); onStep(-1); }
+      }}>
       <div className={styles.quickLookArt}><Artwork project={project} sizes="640px" /></div>
       <div className={styles.quickLookBar}>
         <span><strong>{project.title}</strong><small>{project.description}</small></span>
@@ -145,12 +149,25 @@ export function Projects({ sub, navigate }: AppProps) {
     setSidebarOpen(false);
   }
 
-  /** Space previews the focused item, as in Finder. */
+  function stepSelection(delta: number) {
+    if (!visible.length) return;
+    const idx = visible.findIndex(p => p.slug === (current?.slug ?? selected));
+    const next = visible[(Math.max(0, idx) + delta + visible.length) % visible.length];
+    if (next) setSelected(next.slug);
+  }
+
+  /** Space previews the focused item and arrow keys step through projects, as in Finder. */
   function itemKeys(event: KeyboardEvent, slug: string) {
     if (event.key === " ") {
       event.preventDefault();
       setSelected(slug);
       setQuickLook(true);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      stepSelection(1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      stepSelection(-1);
     }
   }
 
@@ -267,6 +284,6 @@ export function Projects({ sub, navigate }: AppProps) {
       </>}
     </main>
 
-    {quickLook && current && !open && <QuickLook project={current} onOpen={() => openProject(current.slug)} onClose={() => setQuickLook(false)} />}
+    {quickLook && current && !open && <QuickLook project={current} onOpen={() => openProject(current.slug)} onClose={() => setQuickLook(false)} onStep={stepSelection} />}
   </div>;
 }

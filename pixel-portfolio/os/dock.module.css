@@ -89,7 +89,26 @@
   height: 4px;
   border-radius: 50%;
   background: var(--label);
-  opacity: 0.75;
+  opacity: 0.78;
+}
+
+.running[data-minimised] {
+  opacity: 0.35;
+}
+
+.divider {
+  display: none;
+  flex: none;
+  align-self: center;
+  width: 1px;
+  height: 36px;
+  margin: 0 3px;
+  border-radius: 1px;
+  background: var(--separator);
+}
+
+:global(html[data-shell="desktop"]) .divider {
+  display: block;
 }
 
 .label {
